@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Lantern &amp; Loom (sample store)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='store.css') }}">
+</head>
+<body>
+  <p class="ribbon">Sample store for testing. Nothing here is for sale.</p>
+  <header class="bar">
+    <a class="brand" href="#/">Lantern &amp; Loom</a>
+    <nav aria-label="Store"><a href="#/account" id="accountLink">Sign in</a> <a href="#/cart" id="cartLink">Cart (0)</a></nav>
+  </header>
+  <main id="page" tabindex="-1"></main>
+  <footer><nav aria-label="Help" id="footerLinks"></nav></footer>
+  <script type="module" src="{{ url_for('static', filename='store.js') }}"></script>
+</body>
+</html>

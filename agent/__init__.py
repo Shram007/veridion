@@ -1,2 +1,1 @@
-"""AI QA Agent module."""
-
+"""AI browser agent."""

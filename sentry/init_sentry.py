@@ -1,64 +1,50 @@
-"""
-Sentry integration for error logging and monitoring.
-"""
+"""Sends failed tests to Sentry."""
 import os
+
 import sentry_sdk
-from sentry_sdk.integrations.flask import FlaskIntegration
-from typing import Dict, Any, Optional
 
 
-def init_sentry(dsn: Optional[str] = None):
-    """
-    Initialize Sentry SDK.
-    
-    Args:
-        dsn: Sentry DSN (Data Source Name). If None, reads from SENTRY_DSN env var.
-    """
+def init_sentry(dsn=None):
+    """Turn Sentry on if a DSN is set. Returns whether it is on."""
     dsn = dsn or os.getenv("SENTRY_DSN")
-    
     if not dsn:
-        print("Warning: SENTRY_DSN not set. Sentry logging will be disabled.")
-        return
-    
-    sentry_sdk.init(
-        dsn=dsn,
-        integrations=[
-            FlaskIntegration(),
-        ],
-        traces_sample_rate=1.0,
-        environment=os.getenv("ENVIRONMENT", "development"),
-    )
+        return False
+    sentry_sdk.init(dsn=dsn, environment=os.getenv("ENVIRONMENT", "development"), before_send=_without_request)
+    return True
 
 
-def log_error_to_sentry(
-    error: str,
-    context: Optional[Dict[str, Any]] = None,
-    level: str = "error"
-):
-    """
-    Log an error to Sentry with context.
-    
-    Args:
-        error: Error message
-        context: Additional context dictionary
-        level: Log level (error, warning, info)
-    """
-    try:
-        with sentry_sdk.push_scope() as scope:
-            if context:
-                for key, value in context.items():
-                    scope.set_context(key, {"value": value})
-            
-            if level == "error":
-                sentry_sdk.capture_message(error, level="error")
-            elif level == "warning":
-                sentry_sdk.capture_message(error, level="warning")
-            else:
-                sentry_sdk.capture_message(error, level="info")
-    except Exception as e:
-        # Fallback if Sentry is not initialized
-        print(f"Failed to log to Sentry: {e}")
-        print(f"Original error: {error}")
-        if context:
-            print(f"Context: {context}")
+def _without_request(event, hint):
+    """Drop request headers and bodies, which would include the access token."""
+    event.pop("request", None)
+    return event
 
+
+def build_event(result):
+    """What Sentry gets for one failed test. The page shows the same shape for the sample store."""
+    finished = result.get("status") == "completed"
+    return {
+        "level": "error" if finished else "warning",
+        "message": f"QA test {'failed' if finished else 'did not finish'}: {result.get('error') or 'no reason given'}",
+        "tags": {"source": "ai-qa-engineer", "status": str(result.get("status"))},
+        "contexts": {
+            "qa_test": {
+                key: result.get(key)
+                for key in ("url", "scenario", "step", "expected", "actual", "run_id", "analysis")
+            }
+        },
+    }
+
+
+def report_failure(result):
+    """Log a failed test. Returns the Sentry event id, or None if Sentry is off."""
+    if not sentry_sdk.is_initialized():
+        return None
+    event = build_event(result)
+    with sentry_sdk.new_scope() as scope:
+        for name, value in event["tags"].items():
+            scope.set_tag(name, value)
+        for name, value in event["contexts"].items():
+            scope.set_context(name, value)
+        event_id = scope.capture_message(event["message"], level=event["level"])
+    sentry_sdk.flush(timeout=2)
+    return event_id
