@@ -69,7 +69,7 @@ def test_checkout_bug_is_found_explained_and_fixed(page):
     page.get_by_role("button", name="Run test").click()
     result = page.locator(".result").first
     expect(result).to_contain_text("Failed", timeout=20000)
-    expect(result).to_contain_text("an order total of $96.00 (2 × $48.00)")
+    expect(result).to_contain_text("An order total of $96.00 (2 × $48.00)")
     expect(result).to_contain_text("Saw$48.00")
     expect(result).to_contain_text("quantity is most likely left out")
     expect(result).to_contain_text("fixed rules, not an AI model")

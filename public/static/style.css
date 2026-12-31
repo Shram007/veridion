@@ -4,12 +4,13 @@
   --good: #047857; --bad: #c81e1e;
   --brand: linear-gradient(135deg, var(--navy), var(--purple));
 }
+html { background: var(--navy); }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 body {
   font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, sans-serif;
   color: var(--ink); min-height: 100vh; padding: 20px;
-  background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 50%, var(--purple) 100%) fixed;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 50%, var(--purple) 100%);
 }
 .wrap { max-width: 1240px; margin: 0 auto; }
 .card { background: #fff; border-radius: 18px; padding: 26px; box-shadow: 0 14px 40px rgba(15, 23, 60, .22); min-width: 0; }
@@ -66,7 +67,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 
 .browser { border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; }
 .address { display: flex; align-items: center; gap: 12px; background: var(--wash); padding: 8px 12px; font-size: 13px; color: var(--soft); border-bottom: 1px solid #cbd5e1; }
-.dots { width: 38px; height: 10px; flex: none; background: radial-gradient(circle 5px, #a8b4c9 95%, transparent) 0 0 / 14px 10px; }
+.dots { width: 40px; height: 10px; flex: none; background: radial-gradient(circle 5px, #a8b4c9 95%, transparent) 0 0 / 14px 10px; }
 #address { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .screen { position: relative; overflow: hidden; height: 360px; }
 .screen iframe { width: 100%; height: 100%; border: 0; display: block; }

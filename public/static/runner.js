@@ -7,7 +7,7 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export class CheckFailed extends Error {
   constructor(evidence) {
     super(`Expected ${evidence.expected}, but saw ${evidence.actual}.`);
-    this.evidence = evidence;
+    this.evidence = { ...evidence, expected: evidence.expected[0].toUpperCase() + evidence.expected.slice(1), actual: evidence.actual[0].toUpperCase() + evidence.actual.slice(1) };
   }
 }
 export class Stopped extends Error {}
@@ -96,6 +96,7 @@ export class StoreRunner {
 
   async heading(expected, linkName) {
     const title = await this.until(() => this.doc.querySelector('h1'), 'a page heading');
+    await this.point(title);
     const actual = words(title.textContent);
     if (actual === expected) return;
     this.mark(title);
@@ -108,6 +109,7 @@ export class StoreRunner {
 
   async total(price, count) {
     const element = await this.until(() => this.doc.querySelector('[data-total]'), 'an order total');
+    await this.point(element);
     const actual = Number(element.textContent.replace(/[^0-9.]/g, ''));
     if (actual === price * count) return;
     this.mark(element);
