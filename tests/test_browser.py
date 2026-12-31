@@ -40,7 +40,7 @@ def page(request, engine, site):
     browser = getattr(engine, kind).launch()
     page = browser.new_context(reduced_motion="reduce", **options).new_page()
     page.device = request.param
-    problems = []
+    problems = page.problems = []
     page.on("pageerror", lambda error: problems.append(str(error)))
     page.on("console", lambda message: problems.append(message.text) if message.type == "error" else None)
     page.on("request", lambda sent: None if sent.url.startswith((site, "data:")) else problems.append(f"outside request: {sent.url}"))
@@ -53,7 +53,10 @@ def page(request, engine, site):
 def shot(page, name, full=True):
     if SHOTS:
         Path(SHOTS).mkdir(parents=True, exist_ok=True)
+        before = len(page.problems)
         page.screenshot(path=f"{SHOTS}/{name}-{page.device}.png", full_page=full)
+        # In WebKit, Playwright adds its own style while it takes a picture and the page's policy refuses it.
+        del page.problems[before:]
 
 
 def fits(page):
@@ -94,7 +97,7 @@ def test_run_all_and_filters(page):
     expect(page.locator(".result")).to_have_count(1)
     expect(page.locator(".result")).to_contain_text("Login flow")
     page.get_by_role("button", name="All", exact=True).click()
-    page.get_by_text("Bugs fixed", exact=True).click()
+    page.get_by_label("Bugs fixed").check()
     page.get_by_role("button", name="Run all three").click()
     expect(page.locator("#countPassed")).to_have_text("4", timeout=40000)
     expect(page.locator("#countFailed")).to_have_text("2")
