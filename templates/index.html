@@ -1,993 +1,125 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI QA Engineer - Dashboard</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
-            min-height: 100vh;
-            padding: 20px;
-            position: relative;
-        }
-
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image:
-                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.3), transparent 50%);
-            pointer-events: none;
-            z-index: 0;
-        }
-        
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 1;
-        }
-        
-        header {
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(20px);
-            padding: 35px 40px;
-            border-radius: 20px;
-            margin-bottom: 30px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 0 1px rgba(255,255,255,0.5) inset;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border: 1px solid rgba(255,255,255,0.3);
-        }
-        
-        .header-content h1 {
-            color: #1a202c;
-            margin-bottom: 8px;
-            font-size: 36px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        
-        .subtitle {
-            color: #64748b;
-            font-size: 15px;
-            font-weight: 500;
-        }
-        
-        .stats {
-            display: flex;
-            gap: 30px;
-        }
-
-        .stat-item {
-            text-align: center;
-            padding: 15px 25px;
-            background: rgba(30, 60, 114, 0.05);
-            border-radius: 12px;
-            min-width: 100px;
-        }
-
-        .stat-value {
-            font-size: 36px;
-            font-weight: 800;
-            color: #1e3c72;
-            line-height: 1;
-            margin-bottom: 5px;
-        }
-
-        .stat-label {
-            font-size: 11px;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: 600;
-        }
-        
-        .main-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
-            align-items: start;
-        }
-        
-        .info-panel {
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
-            height: fit-content;
-        }
-        
-        .info-panel h2 {
-            color: #333;
-            margin-bottom: 20px;
-            font-size: 24px;
-        }
-        
-        .info-section {
-            margin-bottom: 20px;
-        }
-        
-        .info-section h3 {
-            color: #667eea;
-            font-size: 16px;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .info-section p {
-            color: #666;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-        
-        .test-form {
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(20px);
-            padding: 35px;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 0 1px rgba(255,255,255,0.5) inset;
-            border: 1px solid rgba(255,255,255,0.3);
-        }
-        
-        .test-form h2 {
-            color: #1a202c;
-            margin-bottom: 25px;
-            font-size: 26px;
-            font-weight: 700;
-            letter-spacing: -0.3px;
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 10px;
-            color: #1e293b;
-            font-weight: 600;
-            font-size: 14px;
-            letter-spacing: 0.3px;
-        }
-        
-        input, textarea, select {
-            width: 100%;
-            padding: 14px 18px;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            font-size: 15px;
-            transition: all 0.3s;
-            font-family: inherit;
-            background: #f8fafc;
-        }
-
-        input:focus, textarea:focus, select:focus {
-            outline: none;
-            border-color: #1e3c72;
-            box-shadow: 0 0 0 4px rgba(30, 60, 114, 0.1);
-            background: white;
-        }
-        
-        textarea {
-            resize: vertical;
-            min-height: 120px;
-        }
-        
-        .button-group {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-        }
-        
-        button {
-            background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
-            color: white;
-            padding: 16px 32px;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s;
-            flex: 1;
-            box-shadow: 0 4px 15px rgba(30, 60, 114, 0.3);
-        }
-
-        button:hover:not(:disabled) {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(30, 60, 114, 0.5);
-        }
-        
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-        
-        .btn-secondary {
-            background: #f1f5f9;
-            color: #334155;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-
-        .btn-secondary:hover:not(:disabled) {
-            background: #e2e8f0;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        
-        .quick-scenarios {
-            margin-top: 25px;
-            padding-top: 25px;
-            border-top: 2px solid #f0f0f0;
-        }
-        
-        .quick-scenarios h3 {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .scenario-btn {
-            background: #f8fafc;
-            color: #334155;
-            padding: 12px 20px;
-            margin: 5px 5px 5px 0;
-            border: 2px solid #e2e8f0;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 600;
-            transition: all 0.2s;
-            display: inline-block;
-        }
-
-        .scenario-btn:hover {
-            background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
-            color: white;
-            border-color: transparent;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
-        }
-        
-        .results {
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(20px);
-            padding: 35px;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 0 1px rgba(255,255,255,0.5) inset;
-            grid-column: 1 / -1;
-            border: 1px solid rgba(255,255,255,0.3);
-        }
-        
-        .results-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        
-        .results-header h2 {
-            color: #1a202c;
-            font-size: 26px;
-            font-weight: 700;
-            letter-spacing: -0.3px;
-        }
-        
-        .filter-buttons {
-            display: flex;
-            gap: 10px;
-        }
-        
-        .filter-btn {
-            padding: 10px 20px;
-            background: #f8fafc;
-            border: 2px solid #e2e8f0;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-
-        .filter-btn.active {
-            background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
-            color: white;
-            border-color: transparent;
-            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
-        }
-        
-        .result-item {
-            border: 2px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 20px;
-            transition: all 0.3s;
-            animation: slideIn 0.3s ease-out;
-            background: white;
-        }
-        
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        .result-item:hover {
-            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
-            transform: translateY(-2px);
-        }
-
-        .result-item.success {
-            border-left: 5px solid #10b981;
-            background: linear-gradient(to right, #ecfdf5, white);
-        }
-
-        .result-item.failure {
-            border-left: 5px solid #ef4444;
-            background: linear-gradient(to right, #fef2f2, white);
-        }
-        
-        .result-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 15px;
-        }
-        
-        .result-info {
-            flex: 1;
-        }
-        
-        .result-info strong {
-            color: #333;
-            font-size: 16px;
-            display: block;
-            margin-bottom: 5px;
-            word-break: break-all;
-        }
-        
-        .result-info .scenario-text {
-            color: #666;
-            font-size: 14px;
-            margin-top: 5px;
-            line-height: 1.5;
-        }
-        
-        .result-meta {
-            display: flex;
-            gap: 15px;
-            margin-top: 10px;
-            font-size: 12px;
-            color: #999;
-        }
-        
-        .status-badge {
-            padding: 10px 20px;
-            border-radius: 24px;
-            font-weight: 700;
-            font-size: 12px;
-            white-space: nowrap;
-            letter-spacing: 0.5px;
-        }
-
-        .status-badge.success {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: white;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-        }
-
-        .status-badge.failure {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            color: white;
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
-        }
-        
-        .result-details {
-            margin-top: 15px;
-            padding-top: 15px;
-            border-top: 1px solid #e0e0e0;
-        }
-        
-        .result-details h4 {
-            margin-bottom: 10px;
-            color: #333;
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .result-details pre {
-            background: #2d2d2d;
-            color: #f8f8f2;
-            padding: 15px;
-            border-radius: 8px;
-            overflow-x: auto;
-            font-size: 12px;
-            line-height: 1.6;
-            font-family: 'Courier New', monospace;
-        }
-        
-        .session-link-box {
-            background: linear-gradient(135deg, #667eea15, #764ba215);
-            border: 2px solid #667eea;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 15px;
-        }
-
-        .session-link-box h4 {
-            color: #667eea;
-            margin-bottom: 10px;
-            font-size: 14px;
-        }
-
-        .session-link {
-            display: inline-block;
-            color: #667eea;
-            text-decoration: none;
-            font-weight: 600;
-            padding: 10px 16px;
-            background: white;
-            border: 2px solid #667eea;
-            border-radius: 6px;
-            transition: all 0.3s;
-        }
-
-        .session-link:hover {
-            background: #667eea;
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-        }
-
-        .session-note {
-            font-size: 12px;
-            color: #666;
-            margin-top: 8px;
-            font-style: italic;
-        }
-
-        .error-box {
-            margin-bottom: 15px;
-        }
-
-        .details-box {
-            margin-top: 15px;
-            padding-top: 15px;
-            border-top: 1px solid #e0e0e0;
-        }
-
-        .details-box h4 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 14px;
-        }
-
-        .analysis-box {
-            background: #fff9e6;
-            border-left: 4px solid #ffc107;
-            padding: 15px;
-            border-radius: 6px;
-            margin-top: 15px;
-        }
-        
-        .analysis-box h4 {
-            color: #856404;
-            margin-bottom: 10px;
-        }
-        
-        .analysis-box pre {
-            background: white;
-            color: #333;
-            border: 1px solid #ffe082;
-        }
-        
-        .loading {
-            display: none;
-            text-align: center;
-            padding: 50px;
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
-            margin-bottom: 30px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-            border: 1px solid rgba(255,255,255,0.3);
-        }
-        
-        .loading.active {
-            display: block;
-        }
-        
-        .spinner {
-            border: 5px solid #e2e8f0;
-            border-top: 5px solid #1e3c72;
-            border-radius: 50%;
-            width: 60px;
-            height: 60px;
-            animation: spin 0.8s linear infinite;
-            margin: 0 auto 20px;
-        }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        
-        .loading-text {
-            color: #64748b;
-            font-size: 17px;
-            font-weight: 600;
-        }
-        
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: #999;
-        }
-        
-        .empty-state-icon {
-            font-size: 64px;
-            margin-bottom: 20px;
-        }
-        
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            background: rgba(30, 41, 59, 0.98);
-            backdrop-filter: blur(20px);
-            color: white;
-            padding: 18px 28px;
-            border-radius: 14px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
-            display: none;
-            z-index: 1000;
-            animation: slideUp 0.3s ease-out;
-            font-weight: 600;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        
-        .toast.show {
-            display: block;
-        }
-        
-        .toast.error {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-
-        .toast.success {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-        
-        @keyframes slideUp {
-            from {
-                transform: translateY(100px);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-        
-        @media (max-width: 968px) {
-            .main-content {
-                grid-template-columns: 1fr;
-            }
-            
-            header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 20px;
-            }
-            
-            .stats {
-                width: 100%;
-                justify-content: space-around;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI QA Engineer</title>
+  <meta name="description" content="Test a website in plain words. Watch each step, see what failed and why.">
+  <meta name="theme-color" content="#1e3c72">
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <div class="header-content">
-                <h1>🤖 AI QA Engineer</h1>
-                <p class="subtitle">Autonomous browser testing powered by Browser Use, Sentry, and LLMs</p>
-            </div>
-            <div class="stats">
-                <div class="stat-item">
-                    <div class="stat-value" id="totalTests">0</div>
-                    <div class="stat-label">Total Tests</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="passedTests" style="color: #10b981;">0</div>
-                    <div class="stat-label">Passed</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="failedTests" style="color: #ef4444;">0</div>
-                    <div class="stat-label">Failed</div>
-                </div>
-            </div>
-        </header>
-        
-        <div class="main-content">
-            <div class="test-form">
-                <h2>🚀 Run New Test</h2>
-                <form id="testForm">
-                    <div class="form-group">
-                        <label for="url">URL to Test</label>
-                        <input type="url" id="url" name="url" required placeholder="https://example.com">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="scenario">Test Scenario</label>
-                        <textarea id="scenario" name="scenario" required placeholder="Describe what to test (e.g., 'Login and navigate to dashboard')"></textarea>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="llm_provider">LLM Model</label>
-                        <select id="llm_provider" name="llm_provider">
-                            <option value="browser-use-llm" selected>Browser-Use Default (Recommended)</option>
-                            <option value="gpt-4.1">GPT-4.1</option>
-                            <option value="gpt-4.1-mini">GPT-4.1 Mini</option>
-                            <option value="gpt-4o">GPT-4o</option>
-                            <option value="gpt-4o-mini">GPT-4o Mini</option>
-                            <option value="o4-mini">OpenAI o4-mini</option>
-                            <option value="o3">OpenAI o3</option>
-                            <option value="claude-3-7-sonnet-20250219">Claude 3.7 Sonnet</option>
-                            <option value="claude-sonnet-4-20250514">Claude Sonnet 4 (20250514)</option>
-                            <option value="claude-sonnet-4-5-20250929">Claude Sonnet 4.5 (20250929)</option>
-                            <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
-                            <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
-                            <option value="gemini-flash-latest">Gemini Flash Latest</option>
-                            <option value="gemini-flash-lite-latest">Gemini Flash Lite Latest</option>
-                            <option value="llama-4-maverick-17b-128e-instruct">Llama 4 Maverick 17B Instruct</option>
-                        </select>
-                    </div>
-                    
-                    <div class="button-group">
-                        <button type="submit">▶ Run Test</button>
-                        <button type="button" class="btn-secondary" onclick="clearForm()">Clear</button>
-                    </div>
-                </form>
-                
-                <div class="quick-scenarios">
-                    <h3>Quick Test Scenarios</h3>
-                    {% for scenario in default_scenarios %}
-                    <button class="scenario-btn" onclick="fillScenario('{{ scenario.url }}', '{{ scenario.scenario }}')">
-                        {{ scenario.name }}
-                    </button>
-                    {% endfor %}
-                </div>
-            </div>
-            
-            <div class="info-panel">
-                <h2>📹 Live Session Viewing</h2>
-                
-                <div class="info-section">
-                    <h3>🎬 Watch in Real-Time</h3>
-                    <p>After running a test, click the <strong>"View Browser-Use Session with Screenshots"</strong> link in the results to watch the AI agent interact with the browser live, including all captured screenshots and actions.</p>
-                </div>
-                
-                <div class="info-section">
-                    <h3>🔍 Session Details</h3>
-                    <p>Each session provides:</p>
-                    <ul style="margin-left: 20px; margin-top: 8px; color: #666; font-size: 14px;">
-                        <li>Real-time screenshots of browser state</li>
-                        <li>Agent reasoning and decision-making</li>
-                        <li>Step-by-step action log</li>
-                        <li>Performance metrics</li>
-                    </ul>
-                </div>
-                
-                <div class="info-section">
-                    <h3>💡 Tips</h3>
-                    <p>• Tests run asynchronously—results appear in the dashboard below<br>
-                    • Session links open in a new tab for easy viewing<br>
-                    • Failed tests include LLM-powered analysis<br>
-                    • Use Daytona mode for isolated sandbox execution</p>
-                </div>
-            </div>
-        </div>
-        
-        <div class="loading" id="loading">
-            <div class="spinner"></div>
-            <p class="loading-text">Running AI-powered test... This may take a moment.</p>
-        </div>
-        
-        <div class="results">
-            <div class="results-header">
-                <h2>📊 Test Results</h2>
-                <div class="filter-buttons">
-                    <button class="filter-btn active" onclick="filterResults('all')">All</button>
-                    <button class="filter-btn" onclick="filterResults('success')">Passed</button>
-                    <button class="filter-btn" onclick="filterResults('failure')">Failed</button>
-                </div>
-            </div>
-            <div id="resultsContainer">
-                {% if test_results %}
-                    {% for result in test_results %}
-                    <div class="result-item {{ 'success' if result.success else 'failure' }}" data-status="{{ 'success' if result.success else 'failure' }}">
-                        <div class="result-header">
-                            <div class="result-info">
-                                <strong>{{ result.url }}</strong>
-                                <div class="scenario-text">{{ result.scenario }}</div>
-                                <div class="result-meta">
-                                    <span>ID: #{{ result.id if result.id else loop.index0 }}</span>
-                                </div>
-                            </div>
-                            <span class="status-badge {{ 'success' if result.success else 'failure' }}">
-                                {{ '✓ PASSED' if result.success else '✗ FAILED' }}
-                            </span>
-                        </div>
-                        {% if not result.success %}
-                        <div class="result-details">
-                            <h4>❌ Error Details</h4>
-                            <pre>{{ result.error }}</pre>
-                            {% if result.analysis %}
-                            <div class="analysis-box">
-                                <h4>🧠 LLM Analysis</h4>
-                                <pre>{{ result.analysis }}</pre>
-                            </div>
-                            {% endif %}
-                        </div>
-                        {% endif %}
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div class="empty-state">
-                        <div class="empty-state-icon">🧪</div>
-                        <h3>No tests run yet</h3>
-                        <p>Run your first test using the form above</p>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
+  <div class="wrap">
+    <header class="card top">
+      <div>
+        <h1><span aria-hidden="true">🤖</span> AI QA Engineer</h1>
+        <p>Describe a test in plain words. Watch it run, see what broke and why.</p>
+      </div>
+      <dl class="stats" aria-label="Tests in this tab">
+        <div><dt>Tests</dt><dd id="countAll">0</dd></div>
+        <div><dt>Passed</dt><dd id="countPassed" class="good">0</dd></div>
+        <div><dt>Failed</dt><dd id="countFailed" class="bad">0</dd></div>
+      </dl>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Kind of test">
+      <button role="tab" id="tabSample" aria-controls="sample" aria-selected="true">Sample store</button>
+      <button role="tab" id="tabLive" aria-controls="live" aria-selected="false" tabindex="-1">Your own site</button>
     </div>
-    
-    <div class="toast" id="toast"></div>
-    
-    <script>
-        let allResults = [];
-        let currentFilter = 'all';
-        
-        // Initialize results from server
-        async function loadResults() {
-            try {
-                const response = await fetch('/api/results');
-                const results = await response.json();
-                allResults = results;
-                updateStats();
-                renderResults();
-            } catch (error) {
-                console.error('Error loading results:', error);
-            }
-        }
-        
-        function updateStats() {
-            const total = allResults.length;
-            const passed = allResults.filter(r => r.success).length;
-            const failed = allResults.filter(r => !r.success).length;
-            
-            document.getElementById('totalTests').textContent = total;
-            document.getElementById('passedTests').textContent = passed;
-            document.getElementById('failedTests').textContent = failed;
-        }
-        
-        function filterResults(status) {
-            currentFilter = status;
-            
-            // Update filter buttons
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            event.target.classList.add('active');
-            
-            renderResults();
-        }
-        
-        function renderResults() {
-            const container = document.getElementById('resultsContainer');
-            let filteredResults = allResults;
-            
-            if (currentFilter === 'success') {
-                filteredResults = allResults.filter(r => r.success);
-            } else if (currentFilter === 'failure') {
-                filteredResults = allResults.filter(r => !r.success);
-            }
-            
-            if (filteredResults.length === 0) {
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <div class="empty-state-icon">🔍</div>
-                        <h3>No ${currentFilter === 'all' ? '' : currentFilter} tests found</h3>
-                        <p>Try adjusting your filter or run a new test</p>
-                    </div>
-                `;
-                return;
-            }
-            
-            // Reverse to show newest first
-            filteredResults = [...filteredResults].reverse();
-            
-            container.innerHTML = filteredResults.map((result, index) => {
-                const statusClass = result.success ? 'success' : 'failure';
-                const statusBadge = result.success ? '✓ PASSED' : '✗ FAILED';
-                
-                return `
-                    <div class="result-item ${statusClass}" data-status="${statusClass}">
-                        <div class="result-header">
-                            <div class="result-info">
-                                <strong>${escapeHtml(result.url)}</strong>
-                                <div class="scenario-text">${escapeHtml(result.scenario)}</div>
-                                <div class="result-meta">
-                                    <span>ID: #${result.id !== undefined ? result.id : (allResults.length - index - 1)}</span>
-                                </div>
-                            </div>
-                            <span class="status-badge ${statusClass}">${statusBadge}</span>
-                        </div>
-                        <div class="result-details">
-                            ${!result.success ? `
-                            <div class="error-box">
-                                <h4>❌ Error Details</h4>
-                                <pre>${escapeHtml(result.error || 'No error details')}</pre>
-                                ${result.analysis ? `
-                                <div class="analysis-box">
-                                    <h4>🧠 LLM Analysis</h4>
-                                    <pre>${escapeHtml(result.analysis)}</pre>
-                                </div>
-                                ` : ''}
-                            </div>
-                            ` : ''}
-                            ${result.details ? `
-                            <div class="details-box">
-                                <h4>📋 Agent Output</h4>
-                                <pre>${escapeHtml(result.details)}</pre>
-                            </div>
-                            ` : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-        
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-        
-        function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.className = `toast ${type} show`;
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3000);
-        }
-        
-        function fillScenario(url, scenario) {
-            document.getElementById('url').value = url;
-            document.getElementById('scenario').value = scenario;
-            document.getElementById('url').focus();
-        }
-        
-        function clearForm() {
-            document.getElementById('testForm').reset();
-        }
-        
-        function updateSessionLink(sessionUrl) {
-            const container = document.getElementById('sessionLinkContainer');
-            const link = document.getElementById('sessionLink');
-            const message = document.getElementById('noSessionMessage');
-            
-            if (sessionUrl) {
-                link.href = sessionUrl;
-                container.style.display = 'block';
-                message.style.display = 'none';
-            } else {
-                container.style.display = 'none';
-                message.style.display = 'block';
-            }
-        }
-        
-        document.getElementById('testForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const formData = {
-                url: document.getElementById('url').value,
-                scenario: document.getElementById('scenario').value,
-                llm_provider: document.getElementById('llm_provider').value
-            };
-            
-            const loading = document.getElementById('loading');
-            const submitBtn = e.target.querySelector('button[type="submit"]');
-            
-            loading.classList.add('active');
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Running...';
-            
-            try {
-                const response = await fetch('/api/run-test', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(formData)
-                });
-                
-                const result = await response.json();
-                
-                if (response.ok) {
-                    // Add new result to the list
-                    result.id = allResults.length;
-                    allResults.push(result);
-                    updateStats();
-                    renderResults();
-                    
-                    // Update session link in right panel
-                    if (result.session_url) {
-                        updateSessionLink(result.session_url);
-                    }
-                    
-                    showToast(result.success ? 'Test passed! ✓' : 'Test completed (with errors)', result.success ? 'success' : 'error');
-                    
-                    // Scroll to new result
-                    setTimeout(() => {
-                        const firstResult = document.querySelector('.result-item');
-                        if (firstResult) {
-                            firstResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                        }
-                    }, 100);
-                } else {
-                    showToast('Error: ' + (result.error || 'Unknown error'), 'error');
-                }
-            } catch (error) {
-                showToast('Error: ' + error.message, 'error');
-            } finally {
-                loading.classList.remove('active');
-                submitBtn.disabled = false;
-                submitBtn.textContent = '▶ Run Test';
-            }
-        });
-        
-        // Load results on page load
-        loadResults();
-        
-        // Auto-refresh results every 5 seconds (optional)
-        // setInterval(loadResults, 5000);
-    </script>
+
+    <main>
+      <section id="sample" role="tabpanel" aria-labelledby="tabSample" class="split">
+        <form class="card" id="sampleForm">
+          <h2>Run a test</h2>
+          <p class="plain"><strong>This is a scripted demo.</strong> It really clicks through a small sample store in your browser, but the steps are fixed in advance. No AI model runs and nothing is sent anywhere.</p>
+          <fieldset id="scenarioList"><legend>Test</legend></fieldset>
+          <fieldset class="switch">
+            <legend>Store version</legend>
+            <label><input type="radio" name="version" value="bugs" checked><span>With two bugs</span></label>
+            <label><input type="radio" name="version" value="fixed"><span>Bugs fixed</span></label>
+          </fieldset>
+          <div class="buttons">
+            <button class="main" id="runSample">Run test</button>
+            <button type="button" class="quiet" id="runAll">Run all three</button>
+            <button type="button" class="quiet" id="stopSample" hidden>Stop</button>
+          </div>
+        </form>
+
+        <section class="card watch" aria-label="Test browser">
+          <div class="browser">
+            <div class="address"><span class="dots" aria-hidden="true"></span><span id="address">sample store</span></div>
+            <div class="screen">
+              <iframe id="store" title="Sample store" src="/store?bugs=1#/"></iframe>
+              <div class="cursor" id="cursor" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 2l16 9-7 2-3 7z" fill="#7e22ce" stroke="#fff" stroke-width="1.6"/></svg></div>
+            </div>
+          </div>
+          <h3 id="stepsTitle">Steps</h3>
+          <ol id="steps" class="steps" aria-labelledby="stepsTitle"><li class="waiting">Each step shows here as it runs.</li></ol>
+        </section>
+      </section>
+
+      <section id="live" role="tabpanel" aria-labelledby="tabLive" class="split" hidden>
+        {% if live %}
+        <form class="card" id="liveForm">
+          <h2>Test a live site</h2>
+          <p class="plain">An AI agent opens your site in a cloud browser and carries out the scenario. Each run costs money on the owner’s account, so it needs an access token.</p>
+          <label>Address <input type="url" name="url" required maxlength="2000" placeholder="https://example.com"></label>
+          <label>What to test <textarea name="scenario" required maxlength="2000" rows="4" placeholder="Search for a red scarf and check that at least one result shows a price"></textarea></label>
+          <label>Model for the agent
+            <select name="model">{% for id, name in models %}<option value="{{ id }}">{{ name }}</option>{% endfor %}</select>
+          </label>
+          <label>Access token <input type="password" name="token" required autocomplete="off"></label>
+          <div class="buttons">
+            <button class="main" id="runLive">Run test</button>
+            <button type="button" class="quiet" id="stopLive" hidden>Stop</button>
+          </div>
+          <p id="liveStatus" class="status" role="status"></p>
+        </form>
+        {% else %}
+        <div class="card">
+          <h2>Live tests are off here</h2>
+          <p class="plain">On a live site, an AI agent works out the steps itself in a cloud browser. Each run costs money, so this public page doesn’t offer it.</p>
+          <p class="plain">You can run it on your own computer with a Browser Use key:</p>
+          <pre tabindex="0"><code>git clone https://github.com/Shram007/veridion
+cd veridion
+pip install -r requirements.txt
+export BROWSER_USE_API_KEY=your-key
+python cli.py --url https://example.com \
+  --scenario "Check the page has a working link"</code></pre>
+        </div>
+        {% endif %}
+        <div class="card">
+          <h2>What happens in a live run</h2>
+          <ol class="how">
+            <li><strong>Browser Use</strong> opens a cloud browser and its agent decides each click.</li>
+            <li>The agent reports a pass or a fail, with what it expected and what it saw.</li>
+            <li>For a failure, an <strong>OpenAI or Claude</strong> model explains the likely cause.</li>
+            <li>The failure goes to <strong>Sentry</strong>, if a project is set up.</li>
+            <li>From the command line, the run can start inside a throwaway <strong>Daytona</strong> sandbox.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="resultsTitle">
+        <div class="resultsHead">
+          <h2 id="resultsTitle">Results</h2>
+          <div class="filters" role="group" aria-label="Show">
+            <button type="button" data-show="all" aria-pressed="true">All</button>
+            <button type="button" data-show="passed" aria-pressed="false">Passed</button>
+            <button type="button" data-show="failed" aria-pressed="false">Failed</button>
+          </div>
+        </div>
+        <div id="results"></div>
+      </section>
+    </main>
+
+    <footer>
+      Built by Megh Dedhia and Shram Kadia at Daytona HackSprint SF 2025.
+      <a href="https://github.com/Shram007/veridion">Code on GitHub</a>
+    </footer>
+  </div>
+  <p id="announce" class="hidden" role="status"></p>
+  <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
-

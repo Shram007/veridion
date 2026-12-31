@@ -1,0 +1,27 @@
+* { box-sizing: border-box; margin: 0; }
+body { font: 15px/1.5 Georgia, "Times New Roman", serif; color: #2b2420; background: #fbf7f0; min-height: 100vh; display: flex; flex-direction: column; }
+a { color: #7a3b12; }
+.ribbon { background: #2b2420; color: #fbf7f0; font: 12px/1.4 system-ui, sans-serif; padding: 5px 16px; text-align: center; }
+.bar { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; align-items: baseline; padding: 14px 18px; border-bottom: 1px solid #e4d9c8; }
+.brand { font-size: 20px; font-weight: 700; color: #2b2420; text-decoration: none; }
+.bar nav a { margin-left: 14px; font-size: 14px; }
+main { flex: 1; padding: 18px; outline: none; }
+h1 { font-size: 22px; line-height: 1.25; margin-bottom: 10px; }
+main p { margin-bottom: 12px; }
+.goods { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.good { border: 1px solid #e4d9c8; background: #fff; padding: 12px; border-radius: 6px; }
+.good svg { width: 100%; height: 74px; display: block; margin-bottom: 8px; }
+.good h2 { font-size: 15px; }
+.good p { margin-bottom: 8px; color: #6b5c50; }
+form { display: grid; gap: 12px; max-width: 340px; }
+label { display: grid; gap: 4px; font-size: 14px; }
+input { font: inherit; padding: 8px 10px; border: 1px solid #b9a88f; border-radius: 5px; background: #fff; color: inherit; width: 100%; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #d98a3d; outline-offset: 2px; }
+button { font: 600 14px/1.2 system-ui, sans-serif; padding: 10px 14px; border: 0; border-radius: 5px; background: #7a3b12; color: #fff; cursor: pointer; justify-self: start; }
+.note { font-size: 13px; color: #6b5c50; }
+.problem { color: #a3181f; font-weight: 700; }
+.line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e4d9c8; }
+.line label { grid-template-columns: auto 64px; align-items: center; }
+.total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; padding: 12px 0; margin-bottom: 8px; }
+footer { padding: 12px 18px; border-top: 1px solid #e4d9c8; font-size: 14px; }
+footer a { margin-right: 14px; display: inline-block; padding: 3px 0; }
