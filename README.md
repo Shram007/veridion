@@ -2,7 +2,7 @@
 
 Describe a test in plain words. An AI agent carries it out in a real browser, and a failure comes back with what was expected, what was seen and the likely cause.
 
-**Demo:** https://veridion-delta.vercel.app
+**Demo:** https://veridion-nu.vercel.app
 
 ![A checkout test that caught a wrong total](docs/failed-test.png)
 
