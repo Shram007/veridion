@@ -1,0 +1,30 @@
+name: shots
+on: { push: { branches: ["tmp/qa-shots"] } }
+permissions: { contents: write }
+concurrency: { group: shots, cancel-in-progress: true }
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: "requirements*.txt" }
+      - run: pip install -q -r requirements-dev.txt
+      - run: pytest -q --ignore tests/test_browser.py
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: "requirements*.txt" }
+      - run: pip install -q -r requirements-dev.txt requests
+      - run: playwright install --with-deps chromium webkit | tail -2
+      - run: |
+          mkdir -p shots; git worktree add -q /tmp/old origin/master
+          python before.py /tmp/old
+      - run: SHOTS=shots pytest -q tests/test_browser.py
+      - if: always()
+        run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add -f shots; git commit -qm "pictures [skip ci]"; git push -q origin HEAD:tmp/qa-shots
